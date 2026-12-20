@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore the UK House of Commons and read parliamentary questions and answers from the Ministry of Defence.">
+  <meta name="theme-color" content="#112b25">
+  <title>Parliament Watch</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css?v=20261206">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="masthead">
+    <nav class="wrap topbar" aria-label="Site">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">▥</span> Parliament Watch</a>
+      <div class="nav-links">
+        <a href="#commons">Commons</a>
+        <a href="#weekly-briefing">Briefing</a>
+        <a href="#questions">Defence questions</a>
+        <a href="#committees">Committees</a>
+      </div>
+      <a class="portal" href="/">Mac mini portal</a>
+    </nav>
+    <header class="wrap intro">
+      <p class="eyebrow">UK PARLIAMENT</p>
+      <h1>Parliament Watch</h1>
+      <p>Explore the Commons, read answers from the Ministry of Defence, and follow the committees that scrutinise defence policy and spending.</p>
+    </header>
+  </div>
+  <main id="main" class="wrap">
+    <section id="commons" aria-labelledby="commons-title">
+      <div class="section-head">
+        <div><p class="eyebrow">HOUSE OF COMMONS</p><h2 id="commons-title">The balance of seats</h2></div>
+        <span id="commons-status" class="source-status" role="status">Loading Commons seats…</span>
+      </div>
+      <div class="commons-grid">
+        <div class="panel chamber-panel">
+          <div id="seat-stats" class="stats" aria-label="Commons seat totals">
+            <div><span>Government seats</span><strong id="government-seats">–</strong><small id="government-party"></small></div>
+            <div><span>Seat majority</span><strong id="majority-seats">–</strong><small id="majority-note">Government minus other occupied seats</small></div>
+            <div><span>Majority threshold</span><strong>326</strong><small>Out of 650 Commons seats</small></div>
+          </div>
+          <div id="chamber" class="chamber" role="group" aria-label="House of Commons seat plot" aria-describedby="chart-help"></div>
+          <div class="chart-notes">
+            <p id="chart-help">Grouped by party. Select a seat to see its MP. Use arrow keys to move between seats.</p>
+            <a href="https://members.parliament.uk/parties/commons">Official working majority</a>
+          </div>
+          <div id="party-legend" class="legend" aria-label="Filter by party"></div>
+        </div>
+        <aside class="panel member-panel" aria-labelledby="member-title">
+          <h3 id="member-title">Find an MP</h3>
+          <label class="visually-hidden" for="member-search">MP or constituency</label>
+          <input id="member-search" type="search" placeholder="MP or constituency" autocomplete="off">
+          <div id="member-results" class="member-results" hidden></div>
+          <div id="member-card" aria-live="polite"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="weekly-briefing" aria-labelledby="weekly-briefing-title">
+      <div class="section-head">
+        <div><p class="eyebrow">19 DECEMBER 2026</p><h2 id="weekly-briefing-title">Parliament briefing</h2></div>
+        <a href="briefings/2026-12-19.html">Read the full briefing</a>
+      </div>
+      <div class="briefing-grid">
+        <article class="panel briefing-summary">
+          <h3><a href="briefings/2026-12-19.html#last-week">Week in review · 14–18 December</a></h3>
+          <p>MPs debated defence spending and questioned the MOD and the Chief of the Defence Staff on investment and readiness. The Prime Minister announced plans to replace the House of Lords.</p>
+        </article>
+        <article class="panel briefing-summary">
+          <h3><a href="briefings/2026-12-19.html#week-ahead">Week ahead · 21–27 December</a></h3>
+          <p>Both Houses are in Christmas recess throughout 21–27 December. Parliament lists no public committee meetings for the week. Both Houses are due back on 5 January.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="questions" aria-labelledby="questions-title">
+      <div class="section-head">
+        <div><p class="eyebrow">MINISTRY OF DEFENCE</p><h2 id="questions-title">Written questions and answers</h2></div>
+        <a href="https://questions-statements-api.parliament.uk/index.html">Written Questions API</a>
+      </div>
+      <div class="panel question-panel">
+        <form id="question-form" class="filters">
+          <label>Search questions<input id="question-search" type="search" name="term" placeholder="e.g. defence spending"></label>
+          <label>House<select name="house"><option value="">Both Houses</option><option>Commons</option><option>Lords</option></select></label>
+          <label>Status<select name="status"><option>Answered</option><option>Unanswered</option><option value="Any">All statuses</option></select></label>
+          <button class="primary" type="submit">Search</button>
+        </form>
+        <p id="question-status" class="source-status" role="status">Loading written questions…</p>
+        <div id="question-results"></div>
+        <div class="pagination" id="question-pages" hidden>
+          <button id="prev" type="button">Previous</button>
+          <span id="page-label"></span>
+          <button id="next" type="button">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="committees" aria-labelledby="committees-title">
+      <div class="section-head">
+        <div><p class="eyebrow">PARLIAMENTARY SCRUTINY</p><h2 id="committees-title">Committees</h2></div>
+      </div>
+      <div class="committee-grid">
+        <article class="panel committee">
+          <p class="eyebrow">HOUSE OF COMMONS</p>
+          <h3><a href="https://committees.parliament.uk/committee/24/defence-committee/">Defence Committee</a></h3>
+          <p>Examines the Ministry of Defence’s policy, administration and spending.</p>
+          <a href="https://committees.parliament.uk/committee/24/defence-committee/work/">Inquiries and evidence</a>
+        </article>
+        <article class="panel committee">
+          <p class="eyebrow">HOUSE OF COMMONS</p>
+          <h3><a href="https://committees.parliament.uk/committee/127/public-accounts-committee/">Public Accounts Committee</a></h3>
+          <p>Examines how public money is spent and whether it delivers value for money.</p>
+          <a href="https://committees.parliament.uk/work/9520/affordability-of-the-defence-investment-plan/">Defence Investment Plan inquiry</a>
+        </article>
+        <article class="panel committee">
+          <p class="eyebrow">HOUSE OF LORDS</p>
+          <h3><a href="https://committees.parliament.uk/committee/360/international-relations-and-defence-committee/">International Relations and Defence Committee</a></h3>
+          <p>Scrutinises UK foreign relations and defence policy.</p>
+          <a href="https://committees.parliament.uk/committee/360/international-relations-and-defence-committee/work/">Inquiries and evidence</a>
+        </article>
+      </div>
+    </section>
+    <noscript><p>Enable JavaScript for the seat plot and questions. <a href="https://members.parliament.uk/parties/commons">Commons parties</a> · <a href="https://questions-statements.parliament.uk/written-questions">Written questions</a></p></noscript>
+  </main>
+  <footer class="wrap footer">
+    <p>Contains Parliamentary information licensed under the <a href="https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/">Open Parliament Licence v3.0</a>.</p>
+    <div><a href="https://members-api.parliament.uk/index.html">Members API</a> · <a href="https://questions-statements-api.parliament.uk/index.html">Written Questions API</a></div>
+  </footer>
+</body>
+</html>
