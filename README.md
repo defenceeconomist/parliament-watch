@@ -19,7 +19,7 @@ node scripts/refresh-snapshot.mjs
 sh scripts/publish-portal.sh
 ```
 
-The publisher locates `Developer/sites/mac-mini-portal/site` from the checkout
+The publisher locates `Developer/lajh87/repos/mac-mini-portal/site` from the checkout
 under `Developer/defenceeconomist/repos/`. Set
 `PARLIAMENT_WATCH_PORTAL_SITE` to use a different portal checkout or a staging
 directory with an `index.html`. The copy needs no Caddy restart. Browsers

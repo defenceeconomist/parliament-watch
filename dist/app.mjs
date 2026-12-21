@@ -24,6 +24,20 @@ let selectedParty;
 let questionQuery = { term: '', house: '', status: 'Answered', page: 0 };
 let questionRequest = 0;
 let questionData;
+let questionCounts = new Map();
+let parliamentQuestionCounts = new Map();
+let parliamentQuestionTotal = 0;
+let defenceQuestionCounts = new Map();
+let defenceQuestionTotal = 0;
+let questionScope = 'defence';
+
+function activeQuestionCounts() {
+  return questionScope === 'defence' ? defenceQuestionCounts : parliamentQuestionCounts;
+}
+
+function activeQuestionTotal() {
+  return questionScope === 'defence' ? defenceQuestionTotal : parliamentQuestionTotal;
+}
 
 function element(tag, content, className) {
   const node = document.createElement(tag);
@@ -79,8 +93,23 @@ function selectMember(member) {
       photo.replaceWith(element('p', 'Portrait unavailable', 'member-details'));
       credit.remove();
     }, { once: true });
+    const count = activeQuestionCounts().get(String(member.id)) ?? 0;
+    const total = activeQuestionTotal();
+    const kind = questionScope === 'defence' ? 'Defence' : 'All';
+    const share = total ? `${(100 * count / total).toFixed(1)}% of ${kind.toLowerCase()} questions this Parliament` : 'Parliament-wide counts unavailable';
+    const stats = element('p', `${number.format(count)} ${kind} written questions this Parliament · ${share}`, 'member-question-stats');
+    const askedQuestion = questionData?.items.find(item => String(item.askerId) === String(member.id));
+    const questionLink = askedQuestion ? element('button', 'Select their question', 'member-question-link') : null;
+    if (questionLink) questionLink.addEventListener('click', () => {
+      const question = questions.querySelector(`[data-asker-id="${member.id}"]`);
+      if (!question) return;
+      question.open = true;
+      question.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      question.querySelector('summary')?.focus();
+    });
     card.replaceChildren(photo, element('h4', member.name, 'member-name'),
       element('p', `${member.constituency} · ${member.party}`, 'member-details'),
+      stats, ...(questionLink ? [questionLink] : []),
       link('UK Parliament profile', `https://members.parliament.uk/member/${member.id}/`), credit);
   }
   for (const button of seatButtons) {
@@ -88,6 +117,39 @@ function selectMember(member) {
     button.setAttribute('aria-pressed', String(active));
     button.tabIndex = active ? 0 : -1;
   }
+}
+
+function updateQuestionEmphasis(items) {
+  questionCounts = new Map();
+  for (const item of items) {
+    if (item.askerId == null) continue;
+    const id = String(item.askerId);
+    questionCounts.set(id, (questionCounts.get(id) ?? 0) + 1);
+  }
+  applyQuestionScope();
+}
+
+function applyQuestionScope() {
+  const counts = activeQuestionCounts();
+  const maximum = Math.max(0, ...counts.values());
+  byId('scope-all').setAttribute('aria-pressed', String(questionScope === 'all'));
+  byId('scope-defence').setAttribute('aria-pressed', String(questionScope === 'defence'));
+  for (const button of seatButtons) {
+    const count = counts.get(button.dataset.member) ?? 0;
+    // A square-root scale keeps lower counts visible while making the leaders stand out.
+    const opacity = maximum ? .2 + .8 * Math.sqrt(count / maximum) : 1;
+    button.style.opacity = String(opacity);
+    button.dataset.questions = String(count);
+    const member = members.find(item => String(item.seatId ?? item.id) === button.dataset.member);
+    if (member) {
+      const label = `${member.name}, ${member.constituency}, ${member.party}; ${count} ${questionScope === 'defence' ? 'Defence' : 'All'} written questions this Parliament`;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+  }
+  const leader = [...counts].sort((a, b) => b[1] - a[1])[0];
+  const member = leader && members.find(item => String(item.id) === leader[0]);
+  if (member) selectMember(member);
 }
 
 function filterParty(party) {
@@ -131,11 +193,15 @@ function renderCommons(data) {
     button.dataset.party = member.party;
     button.dataset.member = String(member.seatId ?? member.id);
     button.style.setProperty('--seat', partyColour(member));
+    const questionCount = activeQuestionCounts().get(String(member.id)) ?? 0;
+    const maxQuestions = Math.max(0, ...activeQuestionCounts().values());
+    button.style.opacity = String(maxQuestions ? .2 + .8 * Math.sqrt(questionCount / maxQuestions) : 1);
     button.style.left = `${x}%`;
     button.style.top = `${y}%`;
     const label = member.id ? `${member.name}, ${member.constituency}, ${member.party}` : member.name;
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    const scopeLabel = questionScope === 'defence' ? 'Defence' : 'All';
+    button.setAttribute('aria-label', `${label}; ${questionCount} ${scopeLabel} written questions this Parliament`);
+    button.title = `${label} · ${questionCount} ${scopeLabel} written questions this Parliament`;
     button.addEventListener('click', () => selectMember(member));
     return button;
   });
@@ -155,7 +221,9 @@ function renderCommons(data) {
   const previousParty = selectedParty;
   selectedParty = undefined;
   filterParty(previousParty);
-  const member = roster.find(item => String(item.seatId ?? item.id) === selectedSeat) ??
+  const leader = [...activeQuestionCounts()].sort((a, b) => b[1] - a[1])[0];
+  const topAsker = leader && members.find(item => String(item.id) === leader[0]);
+  const member = topAsker ?? roster.find(item => String(item.seatId ?? item.id) === selectedSeat) ??
     government[0] ?? members[0];
   selectMember(member);
   renderMemberResults();
@@ -233,6 +301,7 @@ function questionText(text) {
 
 function renderQuestion(item) {
   const details = element('details', '', 'question');
+  if (item.askerId != null) details.dataset.askerId = String(item.askerId);
   const body = element('div', '', 'question-body');
   const prompt = element('p', '', 'answer-copy');
   const reply = element('div', '', 'answer-copy');
@@ -246,12 +315,20 @@ function renderQuestion(item) {
   details.append(element('summary', item.heading || `Written question ${item.uin}`),
     element('p', [item.house, item.asker, `Tabled ${date(item.dateTabled)}`].filter(Boolean).join(' · '), 'question-meta'),
     body);
+  details.querySelector('summary').addEventListener('click', () => {
+    const member = members.find(person => String(person.id) === String(item.askerId));
+    if (member) selectMember(member);
+  });
   return details;
 }
 
 function renderQuestions(data, query, fromSnapshot = false) {
-  questions.replaceChildren(...data.items.map(renderQuestion));
   questionData = { ...data, fromSnapshot };
+  updateQuestionEmphasis(data.items);
+  questions.replaceChildren(...data.items.map(renderQuestion));
+  const leader = [...questionCounts].sort((a, b) => b[1] - a[1])[0];
+  const topAsker = leader && members.find(item => String(item.id) === leader[0]);
+  if (topAsker) selectMember(topAsker);
   if (!data.items.length) questions.append(element('p', 'No written questions match these filters.'));
   questionStatus.textContent = fromSnapshot
     ? `Saved answers from ${date(data.fetchedAt)}. Search or refresh the page to request live results.`
@@ -300,6 +377,13 @@ for (const [id, offset] of [['prev', -1], ['next', 1]]) {
 
 async function loadCommons() {
   const saved = (await snapshot)?.commons;
+  const questionStats = (await snapshot)?.questionStats;
+  if (questionStats?.counts) {
+    parliamentQuestionCounts = new Map(Object.entries(questionStats.counts).map(([id, count]) => [String(id), count]));
+    parliamentQuestionTotal = questionStats.total ?? 0;
+    defenceQuestionCounts = new Map(Object.entries(questionStats.defenceCounts ?? {}).map(([id, count]) => [String(id), count]));
+    defenceQuestionTotal = questionStats.defenceTotal ?? 0;
+  }
   let cached;
   try { cached = JSON.parse(localStorage.getItem('parliament-watch-commons-v1')); } catch { /* Storage is optional. */ }
   const baseline = cached?.fetchedAt > saved?.fetchedAt ? cached : (saved ?? cached);
@@ -322,3 +406,16 @@ async function loadCommons() {
 
 loadCommons();
 loadQuestions(questionQuery);
+
+byId('scope-all').addEventListener('click', () => { questionScope = 'all'; applyQuestionScope(); });
+byId('scope-defence').addEventListener('click', () => { questionScope = 'defence'; applyQuestionScope(); });
+
+document.addEventListener('click', event => {
+  if (chart.contains(event.target)) return;
+  selectedSeat = undefined;
+  for (const button of seatButtons) {
+    button.setAttribute('aria-pressed', 'false');
+    button.tabIndex = -1;
+  }
+  byId('member-card').replaceChildren(element('p', 'Select a seat to see its MP.', 'member-details'));
+});

@@ -2,7 +2,7 @@
 set -eu
 
 project="$(CDPATH='' cd -P -- "$(dirname -- "$0")/.." && pwd -P)"
-portal_site="${PARLIAMENT_WATCH_PORTAL_SITE:-$project/../../../sites/mac-mini-portal/site}"
+portal_site="${PARLIAMENT_WATCH_PORTAL_SITE:-$project/../../../lajh87/repos/mac-mini-portal/site}"
 test -f "$portal_site/index.html"
 target="$portal_site/parliament-watch"
 mkdir -p "$target"

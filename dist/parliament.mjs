@@ -3,10 +3,10 @@ export const QUESTION_PAGE_SIZE = 12;
 const MEMBERS = 'https://members-api.parliament.uk';
 const QUESTIONS = 'https://questions-statements-api.parliament.uk';
 
-async function getJson(base, path, parameters) {
+async function getJson(base, path, parameters, timeout = 15000) {
   const url = new URL(path, base);
   url.search = new URLSearchParams(parameters);
-  const request = () => fetch(url, { signal: AbortSignal.timeout(15000) });
+  const request = () => fetch(url, { signal: AbortSignal.timeout(timeout) });
   let response;
   if (typeof window === 'undefined') {
     response = await request();
@@ -85,4 +85,32 @@ export async function getQuestions({ term = '', house = '', status = 'Answered',
       withdrawn: value.isWithdrawn
     }))
   };
+}
+
+// Written Commons questions tabled since the start of the current Parliament.
+export async function getParliamentQuestionCounts(memberIds, answeringBodies) {
+  const start = '2024-07-05';
+  const parameters = { house: 'Commons', answered: 'Any', includeTotalResults: true,
+    sessionStatus: 'Any', tabledWhenFrom: start, take: 1, skip: 0,
+    ...(answeringBodies && { answeringBodies }) };
+  const counts = {};
+  const getCountPage = async skip => {
+    let error;
+    for (let attempt = 0; attempt < 4; attempt++) {
+      try {
+        return await getJson(QUESTIONS, '/api/writtenquestions/questions', { ...parameters, askingMemberId: skip }, 30000);
+      } catch (caught) {
+        error = caught;
+        await new Promise(resolve => setTimeout(resolve, 1000 * (attempt + 1)));
+      }
+    }
+    throw error;
+  };
+  for (let index = 0; index < memberIds.length; index += 12) {
+    const ids = memberIds.slice(index, index + 12);
+    const pages = await Promise.all(ids.map(id => getCountPage(id)));
+    pages.forEach((page, pageIndex) => { counts[ids[pageIndex]] = page.totalResults ?? 0; });
+  }
+  return { fetchedAt: new Date().toISOString(), parliamentStart: start,
+    total: Object.values(counts).reduce((sum, count) => sum + count, 0), counts };
 }

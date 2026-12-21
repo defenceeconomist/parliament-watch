@@ -21,7 +21,7 @@
         <a href="#questions">Defence questions</a>
         <a href="#committees">Committees</a>
       </div>
-      <a class="portal" href="/">Mac mini portal</a>
+      <a class="portal" href="/">Home</a>
     </nav>
     <header class="wrap intro">
       <p class="eyebrow">UK PARLIAMENT</p>
@@ -44,7 +44,11 @@
           </div>
           <div id="chamber" class="chamber" role="group" aria-label="House of Commons seat plot" aria-describedby="chart-help"></div>
           <div class="chart-notes">
-            <p id="chart-help">Grouped by party. Select a seat to see its MP. Use arrow keys to move between seats.</p>
+            <p id="chart-help">Seat colour shows party; opacity reflects Commons written questions tabled since this Parliament began on 5 July 2024. Select a seat to see its MP. Use arrow keys to move between seats.</p>
+            <div class="question-scope" role="group" aria-label="Question count scope">
+              <button id="scope-all" type="button" aria-pressed="false">All questions</button>
+              <button id="scope-defence" type="button" aria-pressed="true">Defence questions</button>
+            </div>
             <a href="https://members.parliament.uk/parties/commons">Official working majority</a>
           </div>
           <div id="party-legend" class="legend" aria-label="Filter by party"></div>

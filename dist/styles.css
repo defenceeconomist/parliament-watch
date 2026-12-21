@@ -70,6 +70,11 @@ input, select { min-width: 0; width: 100%; border: 1px solid #a9b9ae; border-rad
 .member-photo { display: block; aspect-ratio: 1; width: 100%; margin: .9rem 0; border-radius: .5rem; background: #e5ebe2; object-fit: cover; object-position: center 30%; }
 .member-panel .member-name { margin: .7rem 0 .3rem; font-size: 1.28rem; }
 .member-details { color: var(--muted); margin: 0 0 .55rem; }
+.member-question-stats { margin: .75rem 0 .35rem; font-size: .9rem; font-weight: 650; }
+.member-question-link { margin: 0 0 .65rem; padding: .45rem .65rem; }
+.question-scope { display: flex; gap: .35rem; margin: .25rem 0 .6rem; }
+.question-scope button { padding: .38rem .65rem; font-size: .82rem; }
+.question-scope button[aria-pressed=true] { background: var(--green); color: #fff; border-color: var(--green); }
 .credit { display: block; color: var(--muted); font-size: .78rem; margin-top: .65rem; }
 .question-panel { padding: clamp(.85rem, 3vw, 1.6rem); }
 .filters { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto; align-items: end; gap: .7rem; }
